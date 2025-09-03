@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Нить наследия: гемофилия и дальтонизм</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --green:#31b057; --dark:#16321f; --light:#f7fff8; --accent:#7ee787; --chip:#e8ffe9; --warn:#ffb703;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:'Nunito', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;color:#113; background:#e9f7ef}
+    .app{min-height:100vh;display:flex;flex-direction:column}
+
+    /* NAV */
+    .nav{
+      position:sticky;top:0;z-index:50;
+      display:flex;gap:12px;align-items:center;justify-content:center;
+      padding:14px 10px;background:linear-gradient(90deg,#a7f3d0,#bef264);
+      box-shadow:0 8px 30px rgba(0,0,0,.15);
+    }
+    .tab-btn{
+      border:none;border-radius:999px;padding:12px 18px;font-weight:800;letter-spacing:.3px;
+      background:var(--chip); color:#0b3d2e; display:flex; align-items:center; gap:10px; cursor:pointer;
+      transition:transform .15s ease, box-shadow .2s ease, background .3s ease; font-family:Montserrat, sans-serif;
+    }
+    .tab-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.15)}
+    .tab-btn.active{background:white; box-shadow:0 10px 30px rgba(0,0,0,.2)}
+    .tab-btn span.icon{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#d1fae5}
+
+    /* SECTIONS common */
+    .section{display:none;flex:1;position:relative;overflow:hidden}
+    .section.active{display:block}
+    .backdrop{
+      position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(110%);
+    }
+    .overlay{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 30%, rgba(255,255,255,.0) 0%, rgba(255,255,255,.15) 35%, rgba(22,50,31,.45) 100%)}
+    .content{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px}
+
+    .card{background:rgba(255,255,255,.9);backdrop-filter: blur(6px); border-radius:26px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    h1{margin:0 0 16px;font-family:Montserrat, sans-serif;font-weight:900;letter-spacing:.3px}
+    h2{font-family:Montserrat, sans-serif;margin:18px 0 10px}
+    .rule{background:#fff7e6;border-left:6px solid var(--warn);padding:12px 14px;border-radius:12px}
+    .grid{display:grid;gap:18px}
+
+    /* Theory typography */
+    .theory .card{line-height:1.55;font-size:18px}
+    .theory ul{margin:.2rem 0 .8rem 1.3rem}
+
+    /* Tasks */
+    .task{border:2px dashed #b2f5b4;border-radius:18px;padding:14px;background:#f6fff6}
+    .answer{display:none;margin-top:10px;padding:10px;border-radius:12px;background:#eefcf0}
+    .answer.show{display:block;animation:fade .35s ease}
+    @keyframes fade{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    .btn{border:none;background:linear-gradient(90deg,#22c55e,#84cc16);color:white;font-weight:800;border-radius:14px;padding:10px 16px;cursor:pointer;box-shadow:0 10px 25px rgba(34,197,94,.4)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+
+    /* Test */
+    .test .panel{display:flex;flex-direction:column;gap:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .opt{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#f3fff6;cursor:pointer}
+    .opt input{transform:scale(1.15)}
+    .timer{font-weight:900;font-size:22px;color:#004d2a;background:#eaffef;padding:8px 12px;border-radius:12px;display:inline-block}
+    .lock{padding:12px;border:2px solid #ff9f1c;background:#fff7ec;border-radius:16px}
+    .muted{opacity:.55}
+    .q{margin:12px 0 6px;font-weight:700}
+    footer{padding:18px;text-align:center;color:#2d3b2f}
+    .small{font-size:13px;opacity:.85}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="nav">
+      <button class="tab-btn active" data-tab="theory"><span class="icon">😊</span>ТЕОРИЯ</button>
+      <button class="tab-btn" data-tab="tasks"><span class="icon">📋</span>ЗАДАНИЯ</button>
+      <button class="tab-btn" data-tab="test"><span class="icon">⏱️</span>ТЕСТ</button>
+      <button class="tab-btn" data-tab="hw"><span class="icon">🏠</span>ДОМАШНЕЕ ЗАДАНИЕ</button>
+    </nav>
+
+    <!-- THEORY -->
+    <section id="theory" class="section theory active">
+      <div class="backdrop" style="background-image:url('theory_image.jpg');"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="card">
+          <h1>Гемофилия и дальтонизм — примеры X‑сцепленного наследования</h1>
+          <div>
+            <p>🔹 <b>Что значит «наследование, сцепленное с полом»?</b><br>У человека есть 46 хромосом (23 пары). Среди них: 22 пары — аутосомы (неполовые хромосомы), 1 пара — половые хромосомы: у женщин — XX, у мужчин — XY. Некоторые гены находятся в X‑хромосоме. Если этот ген повреждён (имеет мутацию), то болезнь наследуется по X‑сцепленному типу. Мужчины чаще болеют такими болезнями, потому что у них одна X‑хромосома. Если она несёт дефектный ген, исправить его нечем (Y‑хромосома не содержит «запасного» варианта). У женщин — две X‑хромосомы, поэтому здоровый ген может «прикрыть» дефектный.</p>
+            <hr>
+            <p>🔹 <b>Гемофилия</b><br>• Это наследственное заболевание крови.<br>• При нём нарушено свёртывание крови: при порезах и травмах у больного может быть сильное и длительное кровотечение.<br>• Ген гемофилии находится в X‑хромосоме.<br><b>👉 Кто болеет?</b><br>• Мужчины: если их единственная X несёт ген гемофилии.<br>• Женщины: болеют крайне редко (если обе X содержат дефект). Чаще всего они — носительницы (одна X нормальная, другая с мутацией).</p>
+            <hr>
+            <p>🔹 <b>Дальтонизм</b><br>• Это нарушение зрения, при котором человек плохо различает определённые цвета (чаще всего — красный и зелёный).<br>• Ген дальтонизма тоже расположен в X‑хромосоме.<br><b>👉 Кто болеет?</b><br>• Мужчины — если их единственная X‑хромосома содержит ген дальтонизма.<br>• Женщины — очень редко, только если дефектные гены есть на обеих X.</p>
+            <p><b>🔹 Схема наследования</b> (на примере мужчины с болезнью и здоровой женщины‑носительницы): сын получает X от матери и Y от отца; дочь — одну X от матери и одну X от отца. Поэтому: сын наследует заболевание от матери (если её X содержит дефект), дочь может быть носительницей (если получит одну «больную» X и одну здоровую).</p>
+            <div class="rule">
+              ✨ <b>История «Нить Наследия»</b> — маленькая книжка, которую можно почитать просто из любопытства. <a href="https://g.co/gemini/share/f6448e649ac9" target="_blank" rel="noopener">Перейти к истории</a>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="tasks" class="section tasks">
+      <div class="backdrop" style="background-image:url('tasks_image.jpg');"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="card">
+          <h1>Задания</h1>
+          <div class="grid" style="grid-template-columns:1fr;">
+            <!-- Task 1 -->
+            <div class="task" id="t1">
+              <h2>Задание 1. Верно/неверно</h2>
+              <ol id="t1list" style="padding-left:18px"></ol>
+              <button class="btn" id="t1check">Проверить</button>
+              <div class="answer" id="t1ans"></div>
+            </div>
+
+            <!-- Task 2 -->
+            <div class="task" id="t2">
+              <h2>Задание 2. Сопоставь генотип и исход</h2>
+              <div class="row">
+                <div>
+                  <b>Генотипы родителей (мама × папа)</b>
+                  <ol>
+                    <li><b>A.</b> XᴴXʰ × XᴴY — мама носительница гемофилии, папа здоров</li>
+                    <li><b>B.</b> XᴰX × XᴰY — мама здорова, папа дальтоник</li>
+                    <li><b>C.</b> XᴰXʰ × XᴴY — мама носительница обоих признаков на разных X, папа здоров</li>
+                    <li><b>D.</b> XᴰʰX × XᴰY — у мамы оба мутантных аллеля на одной X; папа дальтоник</li>
+                  </ol>
+                </div>
+                <div>
+                  <b>Исходы</b>
+                  <ol>
+                    <li>Сыновья: 50% гемофилия; дочери: 50% носительницы гемофилии.</li>
+                    <li>Все дочери — дальтоники‑носительницы; сыновья: 50% дальтоники.</li>
+                    <li>Дочери: 50% носительницы дальтонизма; сыновья: 50% дальтоники; гемофилии нет.</li>
+                    <li>Возможны сыновья с гемофилией, дальтонизмом и обеими; часть дочерей — носительницы одного или обоих.</li>
+                  </ol>
+                </div>
+              </div>
+              <p>Соедини буквы (A–D) с цифрами (1–4):</p>
+              <div class="row" id="t2inputs"></div>
+              <button class="btn" id="t2check">Проверить</button>
+              <div class="answer" id="t2ans"></div>
+            </div>
+
+            <!-- Task 3 -->
+            <div class="task" id="t3">
+              <h2>Задание 3. Задача</h2>
+              <p>Женщина имеет сцепленные мутации на одной X‑хромосоме (генотип XʰᵈX), мужчина — дальтоник (XᵈY).</p>
+              <ol>
+                <li>Какие варианты генотипов возможны у дочерей?</li>
+                <li>Какие варианты генотипов возможны у сыновей?</li>
+                <li>Вероятности: здоровый ребёнок; только гемофилия; только дальтонизм; обе болезни.</li>
+              </ol>
+              <textarea id="t3text" rows="6" style="width:100%;padding:10px;border-radius:12px"></textarea>
+              <div class="row">
+                <button class="btn" id="t3show" disabled>Показать возможное решение</button>
+              </div>
+              <div class="answer" id="t3ans"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEST -->
+    <section id="test" class="section test">
+      <div class="backdrop" style="background-image:url('test_image.jpg');"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="card">
+          <h1>Тест</h1>
+          <div class="rule small"><b>Правила:</b> время на попытку — 3 минуты. Перед стартом выбери вариант и введи имя. После начала нельзя переходить на другие вкладки: при уходе тест блокируется. Перезагрузка страницы блокирует повтор. Не подглядывай — доверяй своей голове!</div>
+          <div id="lockMsg" class="lock" style="display:none"></div>
+          <div class="panel" id="testPanel">
+            <div class="row">
+              <label>Имя: <input id="studentName" type="text" style="padding:8px;border-radius:10px"></label>
+              <label>Вариант: 
+                <select id="variant" style="padding:8px;border-radius:10px">
+                  <option value="">— выбрать —</option>
+                  <option value="1">Вариант 1</option>
+                  <option value="2">Вариант 2</option>
+                </select>
+              </label>
+              <button class="btn" id="startBtn">Начать тест</button>
+              <span class="timer" id="timer" style="display:none">03:00</span>
+            </div>
+            <div id="questions"></div>
+            <div class="row">
+              <button class="btn" id="finishBtn" disabled>Завершить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOMEWORK -->
+    <section id="hw" class="section hw">
+      <div class="backdrop" style="background-image:url('theory_image.jpg');filter:hue-rotate(10deg) saturate(120%)"></div>
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="card">
+          <h1>Домашнее задание</h1>
+          <p><b>Условие.</b> Гемофилия — X‑сцеплённый рецессивный признак (Xᴴ — нормальный, Xʰ — гемофилия). Женщина здорова, но её отец болел гемофилией. Она выходит замуж за здорового мужчину.</p>
+          <ol>
+            <li>Запишите генотипы родителей.</li>
+            <li>Составьте решётку Пеннета и определите генотипы детей.</li>
+            <li>Найдите вероятность: сына с гемофилией; дочери‑носительницы; здоровых детей.</li>
+            <li>Объясните, почему у XᴴXʰ признак не проявляется, а у XʰY — проявляется.</li>
+          </ol>
+          <div class="rule">Подсказка: раз отец девушки болел гемофилией (XʰY), то у дочери одна X обязательно Xʰ ⇒ генотип матери XᴴXʰ; отец детей — XᴴY.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>© Нить наследия • учебный мини‑сайт</footer>
+  </div>
+
+  <script>
+    /* ---------- Tabs + lock on leaving during test ---------- */
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section');
+    let activeTab = 'theory';
+
+    function showTab(id){
+      if (activeTab==='test' && window.__testActive && !window.__testOver){
+        // leaving during test → lock
+        endTest(true);
+      }
+      activeTab = id;
+      tabs.forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+      sections.forEach(s=>s.classList.toggle('active', s.id===id));
+    }
+    tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+    /* ---------- TASKS logic ---------- */
+    const t1Statements = [
+      'Гемофилия и дальтонизм наследуются сцепленно с X‑хромосомой.',
+      'Мужчины чаще болеют, чем женщины.',
+      'Женщины никогда не могут быть носительницами.',
+      'Дальтонизм — это нарушение свёртываемости крови.',
+      'Если у женщины обе X несут ген дальтонизма, она будет дальтоником.',
+      'Сын наследует X‑хромосому от отца.',
+      'Дочь всегда получает одну X от матери и одну X от отца.',
+      'Гемофилия связана с нарушением различения цветов.',
+      'Носительница гена гемофилии может передать его сыну.',
+      'Женщина может быть носительницей, даже если внешне здорова.'
+    ];
+    const t1Correct = [true,true,false,false,true,false,true,false,true,true];
+    const t1List = document.getElementById('t1list');
+    t1Statements.forEach((txt,i)=>{
+      const li=document.createElement('li');
+      li.innerHTML = `<label class="opt"><input type="radio" name="s${i}" value="true">Верно</label>
+                      <label class="opt"><input type="radio" name="s${i}" value="false">Неверно</label>
+                      <span class="q">${txt}</span>`;
+      t1List.appendChild(li);
+    });
+    document.getElementById('t1check').onclick=()=>{
+      // require all answered
+      for(let i=0;i<t1Statements.length;i++){
+        if(!document.querySelector(`[name=s${i}]:checked`)) {alert('Ответьте на все утверждения.');return;}
+      }
+      let score=0; let fb=[];
+      for(let i=0;i<t1Statements.length;i++){
+        const val=document.querySelector(`[name=s${i}]:checked`).value==='true';
+        const ok=t1Correct[i]===val; if(ok) score++;
+        fb.push(`${i+1}. ${ok?'✅':'❌'} (${t1Correct[i]?'Верно':'Неверно'})`);
+      }
+      const box=document.getElementById('t1ans');
+      box.classList.add('show');
+      box.innerHTML = `<b>Результат:</b> ${score}/10<br>${fb.join('<br>')}`;
+    };
+
+    // Task 2
+    const t2Right = {A:1,B:3,C:4,D:2};
+    const t2inputs = document.getElementById('t2inputs');
+    'ABCD'.split('').forEach(k=>{
+      const wrap=document.createElement('div');
+      wrap.innerHTML=`<label>A–D <b>${k}</b> → 
+        <select id="m${k}"><option value="">?</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>`;
+      t2inputs.appendChild(wrap);
+    });
+    document.getElementById('t2check').onclick=()=>{
+      for (const k of 'ABCD') if(!(document.getElementById('m'+k).value)) {alert('Заполни все соответствия.');return;}
+      let ok=0; let lines=[];
+      for (const k of 'ABCD'){
+        const v=document.getElementById('m'+k).value;
+        const good=String(t2Right[k])===String(v); if(good) ok++;
+        lines.push(`${k} → ${v} ${good?'✅':'❌'} (правильно: ${t2Right[k]})`);
+      }
+      const el=document.getElementById('t2ans');
+      el.classList.add('show');
+      el.innerHTML = `<b>Результат:</b> ${ok}/4<br>${lines.join('<br>')}`;
+    };
+
+    // Task 3
+    const t3text = document.getElementById('t3text');
+    const t3show = document.getElementById('t3show');
+    t3text.addEventListener('input',()=>{ t3show.disabled = t3text.value.trim().length<10; });
+    document.getElementById('t3show').onclick=()=>{
+      const el=document.getElementById('t3ans');
+      el.classList.add('show');
+      el.innerHTML = `<b>Возможное рассуждение.</b><br>
+      Мама: XʰᵈX (гаметы Xʰᵈ и X). Папа: XᵈY (гаметы Xᵈ и Y).<br>
+      Комбинации:<br>
+      • Дочери: XʰᵈXᵈ (дальтонизм+носитель гемофилии), XᵈX (носитель дальтонизма).<br>
+      • Сыновья: XʰᵈY (обе болезни), XY (здоров).<br>
+      Вероятности (равновероятные 4 исхода): 25% здоров; 25% обе болезни (XʰᵈY); 25% только дальтонизм у дочери‑носительницы? — признак дальтонизма проявится у XʰᵈXᵈ (дочь дальтоник); 0% только гемофилия у потомков (нет Xʰ без d у сыновей/дочерей).`;
+    };
+
+    /* ---------- TEST logic ---------- */
+    const QUESTIONS = {
+      1:[
+        {q:'Где расположен ген гемофилии?', a:['В Y‑хромосоме','В аутосомах','В X‑хромосоме','В митохондриях'], c:2},
+        {q:'Почему мужчины чаще болеют X‑сцепленными болезнями?', a:['У них две X‑хромосомы','У них только одна X‑хромосома','У них нет Y‑хромосомы','У них больше мутаций'], c:1},
+        {q:'Что означает «носительница»?', a:['Две мутантные X','Здорова, но один мутантный ген','Мужчина с мутантным геном','Женщина с Y‑хромосомой'], c:1},
+        {q:'Какое заболевание связано с нарушением свёртываемости крови?', a:['Дальтонизм','Альбинизм','Гемофилия','Близорукость'], c:2},
+        {q:'Как наследуется дальтонизм?', a:['Аутосомно‑доминантно','X‑сцепленно рецессивно','Аутосомно‑рецессивно','Y‑сцепленно'], c:1},
+        {q:'Какую X‑хромосому сын получает?', a:['От отца','От матери','От обоих','Формируется случайно'], c:1},
+        {q:'Какую X‑хромосому дочь получает?', a:['Только от матери','Только от отца','От обоих родителей','От матери дважды'], c:2},
+        {q:'Может ли женщина болеть гемофилией?', a:['Нет, никогда','Если обе X мутантные','Только если отец болен','Только если мать носительница'], c:1},
+        {q:'Тип наследования гемофилии?', a:['Аутосомно‑доминантный','X‑сцепленный рецессивный','Аутосомно‑рецессивный','Митохондриальный'], c:1},
+        {q:'Верное утверждение?', a:['Сын получает Y от матери','Дочь получает X от отца и X от матери','Носительница всегда болеет','Дальтонизм только по отцовской линии'], c:1}
+      ],
+      2:[
+        {q:'Что нарушено при дальтонизме?', a:['Слух','Цветовое зрение','Обоняние','Свёртывание крови'], c:1},
+        {q:'Что нарушено при гемофилии?', a:['Цветовое зрение','Слух','Свёртывание крови','Рост клеток'], c:2},
+        {q:'Почему женщина‑носительница здорова?', a:['Нет Y‑хромосомы','Нормальный ген компенсирует дефектный','Мутации только от отца','Всегда доминантный ген'], c:1},
+        {q:'Как обозначается нормальная X‑хромосома?', a:['Xʰ','Xᴴ','Y','Xᴰ'], c:1},
+        {q:'Как наследуется ген дальтонизма?', a:['Только от отца к сыну','Только от матери к дочери','По X‑сцепленному типу','По аутосомному типу'], c:2},
+        {q:'Какой пол чаще страдает X‑сцепленными болезнями?', a:['Женщины','Мужчины','Оба одинаково','Зависит от случая'], c:1},
+        {q:'Кто может быть носителем X‑сцепленных болезней?', a:['Мужчины','Женщины','И мужчины, и женщины','Никто'], c:1},
+        {q:'Отец дальтоник, мать здорова. Сыновья будут…', a:['Все дальтоники','Все здоровы','Половина дальтоники','Все носители'], c:1},
+        {q:'Мать носительница гемофилии, отец здоров. Дочери…', a:['Все здоровы','Все носительницы','Половина здоровы, половина носительницы','Все больны'], c:2},
+        {q:'Почему женщина с одной мутантной X здорова?', a:['Ген доминантный','Вторая X может быть нормальной','Нет Y‑хромосомы','Всегда две одинаковые X'], c:1}
+      ]
+    };
+
+    const LS_KEYS = {used:'sexlink_used', started:'sexlink_started', left:'sexlink_left', end:'sexlink_end'};
+    const lockMsg = document.getElementById('lockMsg');
+    const panel = document.getElementById('testPanel');
+    const startBtn = document.getElementById('startBtn');
+    const timerEl = document.getElementById('timer');
+    const finishBtn = document.getElementById('finishBtn');
+
+    function lockUI(msg){
+      panel.classList.add('muted');
+      Array.from(panel.querySelectorAll('input,button,select')).forEach(e=>e.disabled=true);
+      lockMsg.style.display='block'; lockMsg.innerHTML = msg;
+    }
+
+    function alreadyLocked(){
+      return localStorage.getItem(LS_KEYS.used)==='1';
+    }
+
+    function setUsed(){ localStorage.setItem(LS_KEYS.used,'1'); }
+
+    function renderQuestions(v){
+      const root=document.getElementById('questions'); root.innerHTML='';
+      QUESTIONS[v].forEach((it,idx)=>{
+        const wrap=document.createElement('div');
+        wrap.innerHTML = `<div class="q">${idx+1}. ${it.q}</div>`+
+          it.a.map((opt,i)=>`<label class="opt"><input type="radio" name="q${idx}" value="${i}"> ${'АБВГ'[i]}) ${opt}</label>`).join('');
+        root.appendChild(wrap);
+      });
+    }
+
+    let countdown=null; let deadline=0; window.__testActive=false; window.__testOver=false;
+
+    function startTest(){
+      const name=document.getElementById('studentName').value.trim();
+      const v=document.getElementById('variant').value;
+      if(!v){alert('Выберите вариант.');return}
+      if(!name){alert('Введите имя.');return}
+      if(alreadyLocked()){lockUI('Тест недоступен: повтор запрещён. Обратитесь к учителю.');return}
+      setUsed(); // блокируем повтор даже при перезагрузке
+      renderQuestions(v);
+      startBtn.disabled=true; document.getElementById('studentName').disabled=true; document.getElementById('variant').disabled=true;
+      timerEl.style.display='inline-block'; finishBtn.disabled=false;
+      window.__testActive=true; window.__testOver=false;
+      deadline = Date.now()+3*60*1000; // 3 minutes
+      tick(); countdown=setInterval(tick,250);
+    }
+
+    function endTest(left=false){
+      if(window.__testOver) return;
+      window.__testOver=true; window.__testActive=false; clearInterval(countdown);
+      finishBtn.disabled=true; Array.from(document.querySelectorAll('#questions input')).forEach(i=>i.disabled=true);
+      if(left){ localStorage.setItem(LS_KEYS.left,'1'); lockUI('Тест заблокирован: вы покинули вкладку во время прохождения.'); }
+      else { lockUI('Время вышло или попытка завершена. Повтор недоступен.'); }
+      setUsed();
+    }
+
+    function tick(){
+      const left = Math.max(0, deadline - Date.now());
+      const m = String(Math.floor(left/60000)).padStart(2,'0');
+      const s = String(Math.floor((left%60000)/1000)).padStart(2,'0');
+      timerEl.textContent = `${m}:${s}`;
+      if(left<=0) endTest(false);
+    }
+
+    startBtn.addEventListener('click', startTest);
+    finishBtn.addEventListener('click', ()=>endTest(false));
+
+    // On load: block if used or left or time ended previously
+    window.addEventListener('load', ()=>{
+      if(alreadyLocked()){
+        lockUI('Тест недоступен: попытка уже использована или была перезагрузка.');
+      }
+    });
+  </script>
+</body>
+</html>
